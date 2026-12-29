@@ -1,0 +1,81 @@
+{
+  "theorem": "T1_causal_nonidentifiability_and_isomorph_blindness",
+  "arb_dps": 80,
+  "t1a_observational_equivalence": {
+    "symbolic_reconstruction_error": "0",
+    "jacobian_det_1d": "0",
+    "jacobian_null_vector": [
+      "1",
+      "-Delta*(Upsilon/(T*s_c(T)))**alpha"
+    ],
+    "jacobian_null_residual": [
+      "0",
+      "0"
+    ],
+    "sensitivity_dB_dlambda_fixed_obs": "0",
+    "max_arb_equiv_err_upper": 0.0,
+    "F_ent_sample_arb": "4.95775837334163897806375",
+    "lambda_family_samples": [
+      {
+        "lambda": 0.0,
+        "E_loc_required": 12.4,
+        "entropic_share_fraction": 0.0,
+        "B_reconstructed_err_upper": 6.786539941663748e-81
+      },
+      {
+        "lambda": 0.25,
+        "E_loc_required": 11.16056040666459,
+        "entropic_share_fraction": 0.09995480591414595,
+        "B_reconstructed_err_upper": 7.924125024952181e-80
+      },
+      {
+        "lambda": 0.5,
+        "E_loc_required": 9.92112081332918,
+        "entropic_share_fraction": 0.1999096118282919,
+        "B_reconstructed_err_upper": 1.0109341044558246e-79
+      },
+      {
+        "lambda": 0.75,
+        "E_loc_required": 8.68168121999377,
+        "entropic_share_fraction": 0.2998644177424378,
+        "B_reconstructed_err_upper": 1.3137932880771834e-79
+      },
+      {
+        "lambda": 1.0,
+        "E_loc_required": 7.442241626658361,
+        "entropic_share_fraction": 0.3998192236565838,
+        "B_reconstructed_err_upper": 9.419518045885166e-80
+      }
+    ],
+    "passed": true
+  },
+  "t1b_two_control_jacobian_and_isomorph": {
+    "det_J_isomorph_symbolic": "0",
+    "det_J_nonisomorph_symbolic": "-2*eps*rho**(gamma + 1)*Subs(Derivative(f(_xi_1), _xi_1), _xi_1, rho**gamma/T)/T**2",
+    "det_J_nonisomorph_match_error": "0",
+    "cramer_recovery_symbolic": "Derivative(h(f(rho**gamma/T)), f(rho**gamma/T))",
+    "det_J_isomorph_arb_abs_upper": 2.282508306257097e-78,
+    "det_J_nonisomorph_arb": "0.179159040000000000000000",
+    "det_J_nonisomorph_arb_err_upper": 2.477754164264807e-78,
+    "cramer_hp_exact_arb": "2.23948010042419421967834",
+    "cramer_recovery_err_upper": 2.8620013128588066e-76,
+    "passed": true
+  },
+  "t1c_swap_intervention_bounds": {
+    "wyart_cates_1705_06588_log10_tau_minus": 15.0,
+    "wyart_cates_1705_06588_log10_tau_plus_range": [
+      2.0,
+      3.0
+    ],
+    "rule_independent_Ec_share_lo_arb": "0.133333333333333333333333",
+    "rule_independent_Ec_share_hi_arb": "0.200000000000000000000000",
+    "frac_lo_err_upper": 1.275947096760167e-81,
+    "frac_hi_err_upper": 2.15810668396273e-81,
+    "crumbling_metastability_lambda_interval": [
+      0.0,
+      1.0
+    ],
+    "passed": true
+  },
+  "passed": true
+}

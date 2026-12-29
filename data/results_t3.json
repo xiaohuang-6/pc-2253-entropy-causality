@@ -1,0 +1,126 @@
+{
+  "theorem": "T3_east_model_spurious_ag_and_tjump_discriminator",
+  "arb_dps": 80,
+  "t3a_east_model": {
+    "thermo_identity_diff": "0",
+    "alpha_eff_symbolic": "(beta - (beta - log(exp(beta) + 1))*(exp(beta) + 1))*(exp(beta) + 1)/(beta*(beta - (beta - log(exp(beta) + 1))*(exp(beta) + 1))*exp(beta) + beta*(beta - log(exp(beta) + 1))*(exp(beta) + 1)*exp(beta) + (beta - (beta - log(exp(beta) + 1))*(exp(beta) + 1))*(exp(beta) + 1))",
+    "limit_beta_times_alpha_eff": "1",
+    "limit_alpha_eff_beta_inf": "0",
+    "window_sim_1e1_1e5": {
+      "beta_range": [
+        1.7866339105749574,
+        3.9950348749518847
+      ],
+      "log10_tau_range": [
+        1.0,
+        5.0
+      ],
+      "alpha_eff_start_arb": "0.51178809529315241657",
+      "alpha_eff_end_arb": "0.24202834546642612880",
+      "r2_adam_gibbs_alpha1": 0.9654209594124352,
+      "best_generalized_alpha": 0.35,
+      "r2_best_generalized": 0.9999440662280537,
+      "best_slope_positive": true
+    },
+    "window_ozawa_9dec_1e3_1e12": {
+      "beta_range": [
+        3.094540707641296,
+        6.189081415282592
+      ],
+      "log10_tau_range": [
+        3.0,
+        12.0
+      ],
+      "alpha_eff_start_arb": "0.31004910362750535518",
+      "alpha_eff_end_arb": "0.15831518162291562336",
+      "r2_adam_gibbs_alpha1": 0.9146003690093795,
+      "best_generalized_alpha": 0.21,
+      "r2_best_generalized": 0.9999717921621749,
+      "best_slope_positive": true
+    },
+    "window_deep_1e12_1e30": {
+      "beta_range": [
+        6.189081415282592,
+        9.785796948255719
+      ],
+      "log10_tau_range": [
+        12.0,
+        30.0
+      ],
+      "alpha_eff_start_arb": "0.15831518162291562336",
+      "alpha_eff_end_arb": "0.10123518076843348138",
+      "r2_adam_gibbs_alpha1": 0.8689416365128482,
+      "best_generalized_alpha": 0.13,
+      "r2_best_generalized": 0.9999914053798279,
+      "best_slope_positive": true
+    },
+    "passed": true
+  },
+  "t3b_tjump_excess_barrier": {
+    "aseer_dos_integral_diff": "0",
+    "aseer_gamma_3p7_arb": "4.17065178379660316539360",
+    "aseer_gamma_recurrence_err_upper": 5.339974844221334e-80,
+    "R_E_general_identity_ok": true,
+    "R_E_arrhenius": "0",
+    "R_E_rfot_hyperbolic": "T_K*alpha/(T - T_K)",
+    "R_E_rfot_const_dCp": "alpha/log(T/T_K)",
+    "R_E_parabolic": "(-T - T_0)/(T - T_0)",
+    "m_min_assumed": 16.0,
+    "alpha_mid_1905": 0.55,
+    "molecular_liquids_table": [
+      {
+        "liquid": "1-propanol",
+        "m_1905_fig8": 35,
+        "R_E_required": 1.1875,
+        "Tg_over_TK_hyp_alpha0p55": 1.4631578947368422,
+        "Tg_over_TK_const_dCp_alpha0p55": 1.589084230645011,
+        "Tg_over_TK_hyp_alpha1": 1.8421052631578947,
+        "Tg_over_TK_const_dCp_alpha1": 2.3212486756648487,
+        "parabolic_T0_over_Tg": 11.666666666666666
+      },
+      {
+        "liquid": "propylene glycol",
+        "m_1905_fig8": 48,
+        "R_E_required": 2.0,
+        "Tg_over_TK_hyp_alpha0p55": 1.275,
+        "Tg_over_TK_const_dCp_alpha0p55": 1.3165306748676215,
+        "Tg_over_TK_hyp_alpha1": 1.5,
+        "Tg_over_TK_const_dCp_alpha1": 1.6487212707001282,
+        "parabolic_T0_over_Tg": 3.0
+      },
+      {
+        "liquid": "glycerol",
+        "m_1905_fig8": 53,
+        "R_E_required": 2.3125,
+        "Tg_over_TK_hyp_alpha0p55": 1.2378378378378379,
+        "Tg_over_TK_const_dCp_alpha0p55": 1.2685034728794937,
+        "Tg_over_TK_hyp_alpha1": 1.4324324324324325,
+        "Tg_over_TK_const_dCp_alpha1": 1.5410013500621447,
+        "parabolic_T0_over_Tg": 2.5238095238095237
+      },
+      {
+        "liquid": "OTP",
+        "m_1905_fig8": 78,
+        "R_E_required": 3.875,
+        "Tg_over_TK_hyp_alpha0p55": 1.1419354838709677,
+        "Tg_over_TK_const_dCp_alpha0p55": 1.1525022911518796,
+        "Tg_over_TK_hyp_alpha1": 1.2580645161290323,
+        "Tg_over_TK_const_dCp_alpha1": 1.2944223270482627,
+        "parabolic_T0_over_Tg": 1.6956521739130435
+      },
+      {
+        "liquid": "PC",
+        "m_1905_fig8": 104,
+        "R_E_required": 5.5,
+        "Tg_over_TK_hyp_alpha0p55": 1.1,
+        "Tg_over_TK_const_dCp_alpha0p55": 1.1051709180756477,
+        "Tg_over_TK_hyp_alpha1": 1.1818181818181819,
+        "Tg_over_TK_const_dCp_alpha1": 1.1993961020353858,
+        "parabolic_T0_over_Tg": 1.4444444444444444
+      }
+    ],
+    "strict_ordering_exp_gt_linear": true,
+    "passed": true
+  },
+  "passed": true
+}

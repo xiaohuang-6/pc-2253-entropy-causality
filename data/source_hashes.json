@@ -1,0 +1,216 @@
+{
+  "schema": "pc-source-hashes/1",
+  "count": 21,
+  "sources": [
+    {
+      "arxiv_id": "1902.07679",
+      "stamp": "1902.07679v2",
+      "role": "card_source_1",
+      "authors": "Berthier, Ozawa, Scalliet (2019)",
+      "title": "Configurational entropy of glass-forming liquids",
+      "url": "https://arxiv.org/abs/1902.07679",
+      "pdf_bytes": 2103025,
+      "pdf_sha256": "9b4e23cb86b79ab9b32dd8c45c50742f66a7f6d8e9df2418a812b7966f080fa5"
+    },
+    {
+      "arxiv_id": "2208.05866",
+      "stamp": "2208.05866v1",
+      "role": "card_source_2",
+      "authors": "Biroli, Bouchaud (2022)",
+      "title": "The RFOT Theory of Glasses: Recent Progress and Open Issues",
+      "url": "https://arxiv.org/abs/2208.05866",
+      "pdf_bytes": 1041118,
+      "pdf_sha256": "87f50dcc1d81993fb1fa543e4d8d017369038053ce03ac35d019733a20789c19"
+    },
+    {
+      "arxiv_id": "cond-mat/0406317",
+      "stamp": "cond-mat/0406317v1",
+      "role": "rfot_mosaic",
+      "authors": "Bouchaud, Biroli (2004)",
+      "title": "On the Adam-Gibbs-Wolynes scenario for the viscosity increase in glasses",
+      "url": "https://arxiv.org/abs/cond-mat/0406317",
+      "pdf_bytes": 203820,
+      "pdf_sha256": "4c46551b1d9e833490741819869e5f67e683ff111c747f9f81f307574f08fa57"
+    },
+    {
+      "arxiv_id": "cond-mat/0601283",
+      "stamp": "cond-mat/0601283",
+      "role": "elastic_models",
+      "authors": "Dyre (2006)",
+      "title": "Elastic Models for the Non-Arrhenius Relaxation Time of Glass-Forming Liquids",
+      "url": "https://arxiv.org/abs/cond-mat/0601283",
+      "pdf_bytes": 100730,
+      "pdf_sha256": "4f4747fdb51e4e4be84c28094f02104eb2da182bea53b4af4a5fe4b36e39b59c"
+    },
+    {
+      "arxiv_id": "cond-mat/0603018",
+      "stamp": "cond-mat/0603018v2",
+      "role": "rigorous_bounds",
+      "authors": "Montanari, Semerjian (2006)",
+      "title": "Rigorous Inequalities between Length and Time Scales in Glassy Systems",
+      "url": "https://arxiv.org/abs/cond-mat/0603018",
+      "pdf_bytes": 348412,
+      "pdf_sha256": "61b781fe72a78985674fc0ac506fa59b6bb781012e006767547245c67c52a572"
+    },
+    {
+      "arxiv_id": "1011.2578",
+      "stamp": "1011.2578v2",
+      "role": "rmp_review",
+      "authors": "Berthier, Biroli (2011)",
+      "title": "Theoretical perspective on the glass transition and amorphous materials",
+      "url": "https://arxiv.org/abs/1011.2578",
+      "pdf_bytes": 2241511,
+      "pdf_sha256": "a8281008ae8945b9398b5e792cbce0ab6895811bf871e1cdce07a5bcfcab9814"
+    },
+    {
+      "arxiv_id": "1106.5513",
+      "stamp": "1106.5513v2",
+      "role": "random_pinning",
+      "authors": "Cammarota, Biroli (2012)",
+      "title": "Ideal Glass Transitions by Random Pinning",
+      "url": "https://arxiv.org/abs/1106.5513",
+      "pdf_bytes": 373151,
+      "pdf_sha256": "9a72330486b1be38fb89f1cfad404ab872bb458a0993970a0d6aa944b9d25ece"
+    },
+    {
+      "arxiv_id": "1107.3628",
+      "stamp": "1107.3628v5",
+      "role": "facilitation_prx",
+      "authors": "Keys, Hedges, Garrahan, Glotzer, Chandler (2011)",
+      "title": "Excitations are localized and relaxation is hierarchical in glass-forming liquids",
+      "url": "https://arxiv.org/abs/1107.3628",
+      "pdf_bytes": 7755342,
+      "pdf_sha256": "ddbbfc0b3e838d7365b61d311b40452f4978db679987b375b733d8a604db03c4"
+    },
+    {
+      "arxiv_id": "1606.04079",
+      "stamp": "1606.04079v1",
+      "role": "nonlinear_chi5",
+      "authors": "Albert et al. (2016)",
+      "title": "Fifth-order susceptibility unveils growth of thermodynamic amorphous order in glass-formers",
+      "url": "https://arxiv.org/abs/1606.04079",
+      "pdf_bytes": 2039530,
+      "pdf_sha256": "638dbb43915fea530cbccfbcf60b2d85fc1be18fc8a55f3321fc11d5c915f210"
+    },
+    {
+      "arxiv_id": "1704.08257",
+      "stamp": "1704.08257v2",
+      "role": "swap_sc_pnas",
+      "authors": "Berthier et al. (2017)",
+      "title": "Configurational entropy measurements in extremely supercooled liquids that break the glass ceiling",
+      "url": "https://arxiv.org/abs/1704.08257",
+      "pdf_bytes": 2161581,
+      "pdf_sha256": "c9b7bb5fec0d898eee694a9e89c4ffe77eb4f78704526674214d68af6840014a"
+    },
+    {
+      "arxiv_id": "1705.06588",
+      "stamp": "1705.06588v3",
+      "role": "wyart_cates",
+      "authors": "Wyart, Cates (2017)",
+      "title": "Does a growing static length scale control the glass transition?",
+      "url": "https://arxiv.org/abs/1705.06588",
+      "pdf_bytes": 166773,
+      "pdf_sha256": "4c75c197218c4b8e5e8e46352e36c6dab183018448032591db7a6902a1ba86a2"
+    },
+    {
+      "arxiv_id": "1805.12378",
+      "stamp": "1805.12378v2",
+      "role": "crumbling_reply",
+      "authors": "Berthier, Biroli, Bouchaud, Tarjus (2019)",
+      "title": "Can the glass transition be explained without a growing static length scale?",
+      "url": "https://arxiv.org/abs/1805.12378",
+      "pdf_bytes": 803872,
+      "pdf_sha256": "4f17cf0c7d608c47d93081a18f8177cb6731129153731408a06537ef2c3ab900"
+    },
+    {
+      "arxiv_id": "1905.08179",
+      "stamp": "1905.08179v2",
+      "role": "ag_violation",
+      "authors": "Ozawa, Scalliet, Ninarello, Berthier (2019)",
+      "title": "Does the Adam-Gibbs relation hold in simulated supercooled liquids?",
+      "url": "https://arxiv.org/abs/1905.08179",
+      "pdf_bytes": 1376438,
+      "pdf_sha256": "c25abf637596befc9953d2d830b081fc1d976135c055e5435b330e560b92842e"
+    },
+    {
+      "arxiv_id": "2010.12244",
+      "stamp": "2010.12244v2",
+      "role": "local_het_prl",
+      "authors": "Berthier (2021)",
+      "title": "Self-induced heterogeneity in deeply supercooled liquids",
+      "url": "https://arxiv.org/abs/2010.12244",
+      "pdf_bytes": 1511032,
+      "pdf_sha256": "d0e5b13d175e4e4b17e9605f1172a92553643c8db63277d673a20f78979bfa31"
+    },
+    {
+      "arxiv_id": "2207.00491",
+      "stamp": "2207.00491v3",
+      "role": "thirty_ms",
+      "authors": "Scalliet, Guiselin, Berthier (2022)",
+      "title": "Thirty milliseconds in the life of a supercooled liquid",
+      "url": "https://arxiv.org/abs/2207.00491",
+      "pdf_bytes": 16738698,
+      "pdf_sha256": "5daa6d99e790b1972bccfa4749694655b33e09238c53ab5e177ca07af05161fc"
+    },
+    {
+      "arxiv_id": "2208.02206",
+      "stamp": "2208.02206v3",
+      "role": "nrp_review",
+      "authors": "Berthier, Reichman (2023)",
+      "title": "Modern computational studies of the glass transition",
+      "url": "https://arxiv.org/abs/2208.02206",
+      "pdf_bytes": 942076,
+      "pdf_sha256": "c0c8f3deaac15ba8ed6e1d57dace2383e9eae52dac0170e24118a0a82fb7c5a7"
+    },
+    {
+      "arxiv_id": "2302.05150",
+      "stamp": "2302.05150v4",
+      "role": "seer_barriers",
+      "authors": "Pica Ciamarra, Ji, Wyart (2024)",
+      "title": "The energy cost of local rearrangements, not cooperative effects, makes a model glass solid",
+      "url": "https://arxiv.org/abs/2302.05150",
+      "pdf_bytes": 2549011,
+      "pdf_sha256": "fb034226bebdf94c222e89eae0ed5cfcb9c57b6ce8350abfc4aa982a3b42d507"
+    },
+    {
+      "arxiv_id": "2405.00788",
+      "stamp": "2405.00788v3",
+      "role": "aseer_dos",
+      "authors": "Ji, Pica Ciamarra, Wyart (2024)",
+      "title": "The Role of Excitations in Supercooled Liquids: Density, Geometry, and Relaxation Dynamics",
+      "url": "https://arxiv.org/abs/2405.00788",
+      "pdf_bytes": 5217820,
+      "pdf_sha256": "73f0cddc006fb7f23a496fa9e935bfa9033ebba9023f052d42170a515dbde259"
+    },
+    {
+      "arxiv_id": "2507.03590",
+      "stamp": "2507.03590v2",
+      "role": "kauzmann_2d_2026",
+      "authors": "Jung, Ozawa, Biroli, Berthier (2026)",
+      "title": "Numerical investigation of the equilibrium Kauzmann transition in a two-dimensional atomistic glass",
+      "url": "https://arxiv.org/abs/2507.03590",
+      "pdf_bytes": 10270142,
+      "pdf_sha256": "574105408e27cfd5b48abed41b720e51ee9b9b63c8c72b3280c3337f9b822b70"
+    },
+    {
+      "arxiv_id": "2605.29945",
+      "stamp": "2605.29945v1",
+      "role": "pattern_sc_2026",
+      "authors": "Javerzat et al. (2026)",
+      "title": "Entropy of Liquids and Glasses from Recurring Structural Patterns",
+      "url": "https://arxiv.org/abs/2605.29945",
+      "pdf_bytes": 6226104,
+      "pdf_sha256": "8b7abd97c8f41fb104ac65f5feacbd008c1c74c8acd86a67b8a2b1b1db532850"
+    },
+    {
+      "arxiv_id": "2610.36071",
+      "stamp": "2610.36071v1",
+      "role": "discriminating_2026",
+      "authors": "Pica Ciamarra (2026)",
+      "title": "The Glass Transition: From Competing Theories to Discriminating Tests",
+      "url": "https://arxiv.org/abs/2610.36071",
+      "pdf_bytes": 606053,
+      "pdf_sha256": "dba51a88d288fb536dc8e0bbb0924c8ba6432af32b3ea28c3cfcdc0cda5ea8bb"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "pc-literature-audit/1",
+  "problem": "PC-2253",
+  "arxiv_pdf_count": 21,
+  "crossref_doi_count": 3,
+  "card_sources_present": true,
+  "catalog_ids_match": true,
+  "sha256_format_valid": true,
+  "sha256_all_unique": true,
+  "pdf_bytes_match": true,
+  "urls_format_valid": true,
+  "dois_format_valid": true,
+  "redistributed_pdf_or_tex_files": [],
+  "no_redistributed_pdfs_or_tex": true,
+  "theorem_results_passed": {
+    "T1": true,
+    "T2": true,
+    "T3": true,
+    "T4": true,
+    "T5": true,
+    "T6": true
+  },
+  "crossref_dois": [
+    {
+      "doi": "10.1021/cr60135a002",
+      "title": "The Nature of the Glassy State and the Behavior of Liquids at Low Temperatures.",
+      "journal": "Chemical Reviews",
+      "volume": "43",
+      "pages": "219-256",
+      "year": 1948
+    },
+    {
+      "doi": "10.1063/1.1696442",
+      "title": "On the Temperature Dependence of Cooperative Relaxation Properties in Glass-Forming Liquids",
+      "journal": "The Journal of Chemical Physics",
+      "volume": "43",
+      "pages": "139-146",
+      "year": 1965
+    },
+    {
+      "doi": "10.1103/PhysRevA.40.1045",
+      "title": "Scaling concepts for the dynamics of viscous liquids near an ideal glassy state",
+      "journal": "Physical Review A",
+      "volume": "40",
+      "pages": "1045-1054",
+      "year": 1989
+    }
+  ],
+  "passed": true
+}

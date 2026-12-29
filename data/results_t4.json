@@ -1,0 +1,112 @@
+{
+  "theorem": "T4_stokes_einstein_threshold_and_lambert_w_crumbling_metastability",
+  "arb_dps": 80,
+  "t4a_generalized_stokes_einstein": {
+    "eta_star_symbolic": "lnS/lnTau",
+    "eta_star_arb": "0.200000000000000000000000",
+    "eta_star_err_vs_one_fifth_upper": 2.15810668396273e-81,
+    "wyart_cates_eta1_ceiling_fraction": 0.2,
+    "eta_sweep": [
+      {
+        "eta": 1.0,
+        "exchange_cost_fraction_1_minus_eta": 0.0,
+        "E_coll_over_E_iso_raw_bound": 0.2,
+        "E_coll_over_E_iso_effective_bound": 0.2,
+        "constrains_pure_RFOT": true
+      },
+      {
+        "eta": 0.5,
+        "exchange_cost_fraction_1_minus_eta": 0.5,
+        "E_coll_over_E_iso_raw_bound": 0.4,
+        "E_coll_over_E_iso_effective_bound": 0.4,
+        "constrains_pure_RFOT": true
+      },
+      {
+        "eta": 0.3,
+        "exchange_cost_fraction_1_minus_eta": 0.7,
+        "E_coll_over_E_iso_raw_bound": 0.6666666666666666,
+        "E_coll_over_E_iso_effective_bound": 0.6666666666666666,
+        "constrains_pure_RFOT": true
+      },
+      {
+        "eta": 0.2,
+        "exchange_cost_fraction_1_minus_eta": 0.8,
+        "E_coll_over_E_iso_raw_bound": 1.0,
+        "E_coll_over_E_iso_effective_bound": 1.0,
+        "constrains_pure_RFOT": false
+      },
+      {
+        "eta": 0.1,
+        "exchange_cost_fraction_1_minus_eta": 0.9,
+        "E_coll_over_E_iso_raw_bound": 2.0,
+        "E_coll_over_E_iso_effective_bound": 1.0,
+        "constrains_pure_RFOT": false
+      }
+    ],
+    "passed": true
+  },
+  "t4b_lambert_w_crumbling_bifurcation": {
+    "g_fold_residual": "0",
+    "dg_fold_residual": "0",
+    "d2g_fold": "-a",
+    "dg_du_fold": "1 - 1/(a*u)",
+    "fold_dL_du_lead_coeff": "sqrt(2)*sqrt(a*u - 1)/(2*a*sqrt(u))",
+    "fold_coeff_diff": "0",
+    "Ac_global_minimum": "1",
+    "sample_a": 0.25,
+    "sample_A_swap": 5.0,
+    "sample_u_c_arb": "15.9772333880084883400533",
+    "sample_L_c_arb": "11.9772333880084883400533",
+    "Ac_err_upper": 6.251876721075724e-72,
+    "g_c_err_upper": 1.0998575207870936e-71,
+    "dg_c_err_upper": 1.2503562632585555e-72,
+    "fold_eps_u": 1e-12,
+    "fold_dL_num_arb": "2.4489084442743649522e-6",
+    "fold_dL_pred_arb": "2.4489079440368365216e-6",
+    "fold_rel_err": 2.0426963359268778e-07,
+    "fold_slope_near_arb": "1224454.4722559658387",
+    "fold_slope_rel_err": 4.085392828227611e-07,
+    "catchup_u_big": 60.0,
+    "catchup_gap_actual_arb": "1.3765953941923003223e-6",
+    "catchup_gap_lead_arb": "1.3765604422582160477e-6",
+    "catchup_rel_err": 2.5390773271776434e-05,
+    "bifurcation_sweep": [
+      {
+        "A_swap": 2.0,
+        "y_c_arb": "2.6783469900166606534",
+        "u_c_arb": "10.713387960066642614",
+        "jump_ln_tau_over_tau0_arb": "6.7133879600666426137",
+        "jump_log10_tau_over_tau0": 2.9155873459326713
+      },
+      {
+        "A_swap": 5.0,
+        "y_c_arb": "3.9943083470021220850",
+        "u_c_arb": "15.977233388008488340",
+        "jump_ln_tau_over_tau0_arb": "11.977233388008488340",
+        "jump_log10_tau_over_tau0": 5.201646368879476
+      },
+      {
+        "A_swap": 10.0,
+        "y_c_arb": "4.8897201698674290579",
+        "u_c_arb": "19.558880679469716232",
+        "jump_ln_tau_over_tau0_arb": "15.558880679469716232",
+        "jump_log10_tau_over_tau0": 6.757136023684815
+      },
+      {
+        "A_swap": 20.0,
+        "y_c_arb": "5.7438645183905783759",
+        "u_c_arb": "22.975458073562313503",
+        "jump_ln_tau_over_tau0_arb": "18.975458073562313503",
+        "jump_log10_tau_over_tau0": 8.240936732934623
+      }
+    ],
+    "passed": true
+  },
+  "t4c_mvt_swap_fragility_amplification": {
+    "delta_beta_over_beta1": 0.2,
+    "excess_beta1_Eapp_for_r_1e12_arb": "138.15510557964274104",
+    "excess_beta1_Eapp_for_r_1e13_arb": "149.66803104461296946",
+    "passed": true
+  },
+  "passed": true
+}
