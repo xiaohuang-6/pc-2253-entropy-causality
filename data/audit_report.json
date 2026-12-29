@@ -2,7 +2,7 @@
   "schema": "pc-literature-audit/1",
   "problem": "PC-2253",
   "arxiv_pdf_count": 21,
-  "crossref_doi_count": 3,
+  "crossref_doi_count": 4,
   "card_sources_present": true,
   "catalog_ids_match": true,
   "sha256_format_valid": true,
@@ -44,6 +44,14 @@
       "volume": "40",
       "pages": "1045-1054",
       "year": 1989
+    },
+    {
+      "doi": "10.1111/rssb.12348",
+      "title": "Making Sense of Sensitivity: Extending Omitted Variable Bias",
+      "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+      "volume": "82",
+      "pages": "39-67",
+      "year": 2020
     }
   ],
   "passed": true

@@ -1,15 +1,18 @@
 {
   "theorem": "T2_exact_two_channel_cavity_ctmc_and_dichotomy",
   "arb_dps": 80,
+  "state_count_definition": "M = K + 1 = exp(s_c * R^d), so K = exp(s_c * R^d) - 1 unmatched liquid states (K >= 1 iff s_c * R^d >= ln 2)",
   "symbolic_checks": {
     "detailed_balance_0S": "0",
     "detailed_balance_kS": "0",
     "normalization_residual": "0",
     "mosaic_balance_residual": "0",
+    "mosaic_Kp1_times_u_minus_1": "0",
     "charpoly_diff": "0",
     "mfpt_tau0_closed_diff": "0",
     "mfpt_tauS_closed_diff": "0",
     "mfpt_tau0_exp_diff": "0",
+    "log_split_4term_diff": "0",
     "zero_mismatch_formula": "(K*exp(bE) + exp(bE) + 1)/K",
     "zero_mismatch_large_K_limit": "exp(bE)",
     "mosaic_barrier_diff": "0",
@@ -22,6 +25,7 @@
   "max_db_err_upper": 0.0,
   "max_spec_err_upper": 0.0,
   "max_mfpt_err_upper": 0.0,
+  "max_4term_split_err_upper": 0.0,
   "cases": [
     {
       "name": "zero_barrier_high_sc",
@@ -106,32 +110,57 @@
     {
       "s_c": 2.0,
       "ell_pts_arb": "0.82548181222365667097",
+      "K_arb": "2.0802168489180312450",
       "bU_mosaic_arb": "1.1250000000000000000",
-      "ln_tau_esc_k0_E0_arb": "1.6177344163501061347"
+      "term_ln_1_plus_1_over_K_arb": "0.39252785743335892307",
+      "term_ln_1_plus_exp_over_Kp1_arb": "0.10020655891674721167",
+      "split_sum_arb": "1.6177344163501061347",
+      "ln_tau_esc_k0_E0_arb": "1.6177344163501061347",
+      "split_err_upper": 6.29773225580651e-80
     },
     {
       "s_c": 1.0,
       "ell_pts_arb": "1.3103706971044483036",
+      "K_arb": "8.4877358363585257206",
       "bU_mosaic_arb": "2.2500000000000000000",
-      "ln_tau_esc_k0_E0_arb": "2.3724254660336379638"
+      "term_ln_1_plus_1_over_K_arb": "0.11137772118504414750",
+      "term_ln_1_plus_exp_over_Kp1_arb": "0.011047744848593816322",
+      "split_sum_arb": "2.3724254660336379638",
+      "ln_tau_esc_k0_E0_arb": "2.3724254660336379638",
+      "split_err_upper": 1.2287123688133689e-79
     },
     {
       "s_c": 0.5,
       "ell_pts_arb": "2.0800838230519041145",
+      "K_arb": "89.017131300521813550",
       "bU_mosaic_arb": "4.5000000000000000000",
-      "ln_tau_esc_k0_E0_arb": "4.5112945644580201946"
+      "term_ln_1_plus_1_over_K_arb": "0.011171162268296935827",
+      "term_ln_1_plus_exp_over_Kp1_arb": "0.00012340218972325881635",
+      "split_sum_arb": "4.5112945644580201946",
+      "ln_tau_esc_k0_E0_arb": "4.5112945644580201946",
+      "split_err_upper": 3.129576628544139e-79
     },
     {
       "s_c": 0.25,
       "ell_pts_arb": "3.3019272488946266839",
+      "K_arb": "8102.0839275753840077",
       "bU_mosaic_arb": "9.0000000000000000000",
-      "ln_tau_esc_k0_E0_arb": "9.0001234326496827482"
+      "term_ln_1_plus_1_over_K_arb": "0.00012341741970311950512",
+      "term_ln_1_plus_exp_over_Kp1_arb": "1.5229979628736488102e-8",
+      "split_sum_arb": "9.0001234326496827482",
+      "ln_tau_esc_k0_E0_arb": "9.0001234326496827482",
+      "split_err_upper": 7.144210756467445e-79
     },
     {
       "s_c": 0.125,
       "ell_pts_arb": "5.2414827884177932143",
+      "K_arb": "65659968.137330511139",
       "bU_mosaic_arb": "18.000000000000000000",
-      "ln_tau_esc_k0_E0_arb": "18.000000015229980093"
+      "term_ln_1_plus_1_over_K_arb": "1.5229979860688771126e-8",
+      "term_ln_1_plus_exp_over_Kp1_arb": "2.3195228302435691193e-16",
+      "split_sum_arb": "18.000000015229980093",
+      "ln_tau_esc_k0_E0_arb": "18.000000015229980093",
+      "split_err_upper": 1.768259935627441e-78
     }
   ],
   "passed": true

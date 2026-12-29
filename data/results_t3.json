@@ -2,8 +2,10 @@
   "theorem": "T3_east_model_spurious_ag_and_tjump_discriminator",
   "arb_dps": 80,
   "t3a_east_model": {
+    "ozawa_eq4_formula": "ln(tau/tau0) = C / (T * s_c^alpha) (with free ln tau0 intercept; no-intercept fixed-tau0 sensitivity also reported)",
     "thermo_identity_diff": "0",
-    "alpha_eff_symbolic": "(beta - (beta - log(exp(beta) + 1))*(exp(beta) + 1))*(exp(beta) + 1)/(beta*(beta - (beta - log(exp(beta) + 1))*(exp(beta) + 1))*exp(beta) + beta*(beta - log(exp(beta) + 1))*(exp(beta) + 1)*exp(beta) + (beta - (beta - log(exp(beta) + 1))*(exp(beta) + 1))*(exp(beta) + 1))",
+    "alpha_eff_definition": "d ln(T ln(tau/tau0)) / d ln(1 / s_c)",
+    "alpha_eff_symbolic": "(beta - (beta - log(exp(beta) + 1))*(exp(beta) + 1))*(exp(beta) + 1)*exp(-beta)/beta**2",
     "limit_beta_times_alpha_eff": "1",
     "limit_alpha_eff_beta_inf": "0",
     "window_sim_1e1_1e5": {
@@ -15,12 +17,17 @@
         1.0,
         5.0
       ],
-      "alpha_eff_start_arb": "0.51178809529315241657",
-      "alpha_eff_end_arb": "0.24202834546642612880",
+      "alpha_eff_start_arb": "1.0482908965533346143",
+      "alpha_eff_end_arb": "0.31931054943652333841",
       "r2_adam_gibbs_alpha1": 0.9654209594124352,
-      "best_generalized_alpha": 0.35,
-      "r2_best_generalized": 0.9999440662280537,
-      "best_slope_positive": true
+      "best_generalized_alpha": 0.25,
+      "r2_best_generalized": 0.9999534955288281,
+      "best_slope": 1.839756965381184,
+      "best_intercept": -1.8576610297725251,
+      "best_slope_positive": true,
+      "no_intercept_best_alpha": 0.46,
+      "no_intercept_r2_best": 0.9961186130178984,
+      "no_intercept_slope_positive": true
     },
     "window_ozawa_9dec_1e3_1e12": {
       "beta_range": [
@@ -31,12 +38,17 @@
         3.0,
         12.0
       ],
-      "alpha_eff_start_arb": "0.31004910362750535518",
-      "alpha_eff_end_arb": "0.15831518162291562336",
+      "alpha_eff_start_arb": "0.44937850687292138523",
+      "alpha_eff_end_arb": "0.18809318900176315220",
       "r2_adam_gibbs_alpha1": 0.9146003690093795,
-      "best_generalized_alpha": 0.21,
-      "r2_best_generalized": 0.9999717921621749,
-      "best_slope_positive": true
+      "best_generalized_alpha": 0.15,
+      "r2_best_generalized": 0.9999784702093717,
+      "best_slope": 2.728511173019036,
+      "best_intercept": -4.086920740841055,
+      "best_slope_positive": true,
+      "no_intercept_best_alpha": 0.25,
+      "no_intercept_r2_best": 0.9976324911442621,
+      "no_intercept_slope_positive": true
     },
     "window_deep_1e12_1e30": {
       "beta_range": [
@@ -47,12 +59,17 @@
         12.0,
         30.0
       ],
-      "alpha_eff_start_arb": "0.15831518162291562336",
-      "alpha_eff_end_arb": "0.10123518076843348138",
-      "r2_adam_gibbs_alpha1": 0.8689416365128482,
-      "best_generalized_alpha": 0.13,
-      "r2_best_generalized": 0.9999914053798279,
-      "best_slope_positive": true
+      "alpha_eff_start_arb": "0.18809318900176315220",
+      "alpha_eff_end_arb": "0.11263812134412246476",
+      "r2_adam_gibbs_alpha1": 0.8689416365128481,
+      "best_generalized_alpha": 0.08,
+      "r2_best_generalized": 0.9999930987764467,
+      "best_slope": 4.604903773577704,
+      "best_intercept": -12.413872822897346,
+      "best_slope_positive": true,
+      "no_intercept_best_alpha": 0.14,
+      "no_intercept_r2_best": 0.9989673976115401,
+      "no_intercept_slope_positive": true
     },
     "passed": true
   },

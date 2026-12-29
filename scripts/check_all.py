@@ -2,10 +2,10 @@
 """Master verification suite for PC-2253:
 1. Refuses -O / PYTHONOPTIMIZE.
 2. Runs Theorems 1-6 (SymPy + 80-dps python-flint Arb).
-3. Runs deterministic primary-source audit (21 arXiv PDFs + 3 Crossref DOIs).
+3. Runs deterministic primary-source audit (21 arXiv PDFs + 4 Crossref DOIs).
 4. Compiles & runs zero-dependency ISO C++17 crosscheck (-Werror) and cross-compares.
 5. Verifies SHA-256 manifest.json and zero .pyc / zero redistributed PDFs or .tex.
-6. Runs 30 adversarial tamper tests in isolated temporary directories.
+6. Runs 38 adversarial tamper & revision-1 regression tests in isolated temporary directories.
 """
 import argparse
 import hashlib
@@ -108,14 +108,39 @@ def validate_artifacts(root: pathlib.Path) -> tuple[bool, str]:
 
     if not close(t1["t1b_two_control_jacobian_and_isomorph"]["det_J_nonisomorph_arb"], cc["t1"]["det_noniso"]):
         return False, "T1 Python vs C++ det_noniso mismatch"
+    if not close(t1["t1b_two_control_jacobian_and_isomorph"]["known_E_isomorph_path_hp_arb"], cc["t1"]["known_E_iso_path_hp"]):
+        return False, "T1b known-E isomorph path recovery mismatch"
+    if not close(t1["t1b_two_control_jacobian_and_isomorph"]["unknown_E_det_sEalt_arb"], cc["t1"]["det_sEalt"]):
+        return False, "T1b unknown-E det J invariance mismatch"
+    if not close(t1["t1b_two_control_jacobian_and_isomorph"]["unknown_E_cramer_alt_arb"], cc["t1"]["cramer_alt"]):
+        return False, "T1b unknown-E rival Cramer ratio mismatch"
+    if not close(t1["t1b_two_control_jacobian_and_isomorph"]["exclusion_cramer_hp_arb"], cc["t1"]["cramer_exc"]):
+        return False, "T1b exclusion-restriction Cramer recovery mismatch"
     if not close(t1["t1c_swap_intervention_bounds"]["rule_independent_Ec_share_hi_arb"], cc["t1"]["wc_share_hi"]):
         return False, "T1 Python vs C++ wc_share_hi mismatch"
     if not close(t2["cases"][2]["tau_esc_k0_arb"], cc["t2"]["tau0_closed_hybrid"], rtol=1e-11):
         return False, "T2 Python vs C++ tau0_hybrid mismatch"
     if not (cc["t2"]["kmc_z_score"] < 4.0 and cc["t2"]["zero_mismatch_ratio_K1_bE4"] <= 3.0):
         return False, "T2 C++ KMC/zero-mismatch check failed"
+    # T2 exact 4-term split & K = exp(s_c R^d) - 1 regression checks
+    m0 = t2["mosaic_sweep_E_loc_zero_d3_theta1p5"][0]
+    m1 = t2["mosaic_sweep_E_loc_zero_d3_theta1p5"][1]
+    if not close(m0["ln_tau_esc_k0_E0_arb"], cc["t2"]["mosaic_sc2_ln_tau"], rtol=1e-11):
+        return False, "T2 mosaic s_c=2.0 Python vs C++ mismatch"
+    if not close(m1["ln_tau_esc_k0_E0_arb"], cc["t2"]["mosaic_sc1_ln_tau"], rtol=1e-11):
+        return False, "T2 mosaic s_c=1.0 Python vs C++ mismatch"
+    if not close(m0["term_ln_1_plus_exp_over_Kp1_arb"], cc["t2"]["mosaic_sc2_term4"], rtol=1e-11):
+        return False, "T2 omitted 4th term mismatch at s_c=2.0"
+    if abs(float(m0["ln_tau_esc_k0_E0_arb"]) - (float(m0["bU_mosaic_arb"]) + float(m0["term_ln_1_plus_1_over_K_arb"]) + float(m0["term_ln_1_plus_exp_over_Kp1_arb"]))) > 1e-12:
+        return False, "T2 4-term split identity failed at s_c=2.0"
     if not close(t3["t3a_east_model"]["window_ozawa_9dec_1e3_1e12"]["best_generalized_alpha"], cc["t3"]["east_9dec_best_alpha"], rtol=0, atol=1e-12):
         return False, "T3 Python vs C++ East alpha mismatch"
+    if not close(t3["t3a_east_model"]["window_ozawa_9dec_1e3_1e12"]["no_intercept_best_alpha"], cc["t3"]["east_9dec_no_intercept_alpha"], rtol=0, atol=1e-12):
+        return False, "T3 Python vs C++ East no-intercept alpha mismatch"
+    if not close(t3["t3a_east_model"]["window_ozawa_9dec_1e3_1e12"]["alpha_eff_start_arb"], cc["t3"]["east_9dec_aeff_start"], rtol=1e-10):
+        return False, "T3 Python vs C++ East alpha_eff_start mismatch"
+    if not close(t3["t3a_east_model"]["window_ozawa_9dec_1e3_1e12"]["alpha_eff_end_arb"], cc["t3"]["east_9dec_aeff_end"], rtol=1e-10):
+        return False, "T3 Python vs C++ East alpha_eff_end mismatch"
     if not close(t3["t3b_tjump_excess_barrier"]["aseer_gamma_3p7_arb"], cc["t3"]["aseer_gamma_3p7_gl64"], rtol=1e-10):
         return False, "T3 Python vs C++ Gamma(3.7) mismatch"
     if not close(t4["t4a_generalized_stokes_einstein"]["eta_star_arb"], cc["t4"]["eta_star"]):
@@ -126,12 +151,16 @@ def validate_artifacts(root: pathlib.Path) -> tuple[bool, str]:
         return False, "T4 Python vs C++ L_c mismatch"
     if not close(t5["t5b_fwl_and_robustness_value"]["sensitivity_table"][2]["RV_arb"], cc["t5"]["RV_test"]):
         return False, "T5 Python vs C++ RV(r=0.6) mismatch"
+    if t5["t5b_fwl_and_robustness_value"].get("novelty_claimed_for_RV") is not False or "10.1111/rssb.12348" not in t5["t5b_fwl_and_robustness_value"].get("prior_work_credit", ""):
+        return False, "T5b Cinelli & Hazlett attribution missing or novelty flag invalid"
     if not close(t5["t5c_fisher_z_power_N200"]["r_partial_min_5sigma_at_N200_arb"], cc["t5"]["r_min_5sigma_N200"]):
         return False, "T5 Python vs C++ r_min_5sigma mismatch"
     if not close(t6["t6a_ozawa_1905_exponent_audit"]["rows"][0]["psi_arb"], cc["t6"]["psi_hs3d_gfl"]):
         return False, "T6 Python vs C++ HS3D GFL psi mismatch"
     if not close(t6["t6a_ozawa_1905_exponent_audit"]["rows"][6]["psi_arb"], cc["t6"]["psi_ssv2d"]):
         return False, "T6 Python vs C++ SSV2D psi mismatch"
+    if t6["t6a_ozawa_1905_exponent_audit"].get("novelty_claimed_for_psi_theta_violation") is not False or "1905.08179" not in t6["t6a_ozawa_1905_exponent_audit"].get("prior_work_credit", ""):
+        return False, "T6a Ozawa et al. attribution missing or novelty flag invalid"
 
     # Honest open-status check
     if t6["t6c_balance_sheet"]["existing_single_tests_establishing_causality"] != 0:
@@ -141,7 +170,7 @@ def validate_artifacts(root: pathlib.Path) -> tuple[bool, str]:
 
     # Check source hashes & audit report consistency
     srcs = sh.get("sources", [])
-    if len(srcs) != 21 or au.get("arxiv_pdf_count") != 21 or au.get("crossref_doi_count") != 3:
+    if len(srcs) != 21 or au.get("arxiv_pdf_count") != 21 or au.get("crossref_doi_count") != 4:
         return False, "source count mismatch"
     sha_re = re.compile(r"^[0-9a-f]{64}$")
     if not all(sha_re.match(s.get("pdf_sha256", "")) for s in srcs):
@@ -177,7 +206,7 @@ def validate_artifacts(root: pathlib.Path) -> tuple[bool, str]:
 
 
 def run_tamper_tests(root: pathlib.Path) -> tuple[int, int, list[dict]]:
-    """Run 30 adversarial tamper tests on isolated temporary copies."""
+    """Run 38 adversarial tamper & revision-1 regression tests on isolated temporary copies."""
     tests = []
 
     def copy_tree(dst: pathlib.Path):
@@ -241,6 +270,15 @@ def run_tamper_tests(root: pathlib.Path) -> tuple[int, int, list[dict]]:
     # 29-30: Manifest integrity tampering
     expect_reject("29_tamper_proof_md_manifest", lambda d: ((d / "proof.md").write_text((d / "proof.md").read_text() + "\ntamper\n"), rejects_manifest(d))[1])
     expect_reject("30_tamper_extra_file_manifest", lambda d: ((d / "extra.txt").write_text("rogue"), rejects_manifest(d))[1])
+    # 31-38: Revision 1 regression tests (points 1, 2a, 2b, 3a, 3b)
+    expect_reject("31_tamper_t1b_known_E_iso_path", lambda d: (mutate_json(d / "data/results_t1.json", lambda o: o["t1b_two_control_jacobian_and_isomorph"].__setitem__("known_E_isomorph_path_hp_arb", "0.0")), rejects_validate(d))[1])
+    expect_reject("32_tamper_t1b_unknown_E_cramer_alt", lambda d: (mutate_json(d / "data/results_t1.json", lambda o: o["t1b_two_control_jacobian_and_isomorph"].__setitem__("unknown_E_cramer_alt_arb", "2.239")), rejects_validate(d))[1])
+    expect_reject("33_tamper_t2_omit_4th_split_term", lambda d: (mutate_json(d / "data/results_t2.json", lambda o: o["mosaic_sweep_E_loc_zero_d3_theta1p5"][0].__setitem__("term_ln_1_plus_exp_over_Kp1_arb", "0.0")), rejects_validate(d))[1])
+    expect_reject("34_tamper_t2_sc2_ln_tau_mismatch", lambda d: (mutate_json(d / "data/crosscheck_results.json", lambda o: o["t2"].__setitem__("mosaic_sc2_ln_tau", 1.5175)), rejects_validate(d))[1])
+    expect_reject("35_tamper_t3a_old_Tsc_alpha_0p21", lambda d: (mutate_json(d / "data/results_t3.json", lambda o: o["t3a_east_model"]["window_ozawa_9dec_1e3_1e12"].__setitem__("best_generalized_alpha", 0.21)), rejects_validate(d))[1])
+    expect_reject("36_tamper_t3a_old_aeff_start", lambda d: (mutate_json(d / "data/results_t3.json", lambda o: o["t3a_east_model"]["window_ozawa_9dec_1e3_1e12"].__setitem__("alpha_eff_start_arb", "0.310049")), rejects_validate(d))[1])
+    expect_reject("37_tamper_t5b_novelty_flag_true", lambda d: (mutate_json(d / "data/results_t5.json", lambda o: o["t5b_fwl_and_robustness_value"].__setitem__("novelty_claimed_for_RV", True)), rejects_validate(d))[1])
+    expect_reject("38_tamper_t6a_novelty_flag_true", lambda d: (mutate_json(d / "data/results_t6.json", lambda o: o["t6a_ozawa_1905_exponent_audit"].__setitem__("novelty_claimed_for_psi_theta_violation", True)), rejects_validate(d))[1])
 
     rejected = sum(1 for t in tests if t["rejected"])
     return rejected, len(tests), tests

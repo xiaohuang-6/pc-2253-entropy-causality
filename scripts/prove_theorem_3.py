@@ -35,15 +35,29 @@ def ols_r2(x: np.ndarray, y: np.ndarray):
     return r2, slope, intercept
 
 
-def fit_best_alpha(ts_vals: np.ndarray, ln_tau: np.ndarray):
+def ols_no_intercept_r2(x: np.ndarray, y: np.ndarray):
+    slope = float(np.dot(x, y) / np.dot(x, x))
+    yhat = slope * x
+    ss_res = float(np.sum((y - yhat) ** 2))
+    ss_tot = float(np.sum((y - y.mean()) ** 2))
+    r2 = 1.0 - ss_res / ss_tot
+    return r2, slope
+
+
+def fit_best_alpha(sc_vals: np.ndarray, beta_vals: np.ndarray, ln_tau: np.ndarray):
+    # Ozawa et al. (arXiv:1905.08179v2) Eq. (4): ln(tau/tau0) = C / (T * s_c^alpha) = C * beta / s_c^alpha
     best = (-1.0, None, None, None)
+    best_noint = (-1.0, None, None)
     for k in range(5, 251):
         a = k * 0.01
-        x = ts_vals ** (-a)
+        x = beta_vals / (sc_vals ** a)
         r2, sl, ic = ols_r2(x, ln_tau)
         if r2 > best[0]:
             best = (r2, a, sl, ic)
-    return best
+        r2_ni, sl_ni = ols_no_intercept_r2(x, ln_tau)
+        if r2_ni > best_noint[0]:
+            best_noint = (r2_ni, a, sl_ni)
+    return best, best_noint
 
 
 def main() -> None:
@@ -66,11 +80,12 @@ def main() -> None:
     c_east = 1 / (2 * sp.log(2))
     ln_tau_east = c_east * beta ** 2
     B_east = sp.simplify(ln_tau_east / beta)  # T * ln(tau/tau0) = c_east * beta
-    # Exact effective generalized Adam-Gibbs exponent:
-    # alpha_eff = d ln(B_east) / d ln(1 / (T s_c))
+    # Exact effective generalized Adam-Gibbs exponent for Ozawa et al. Eq. (4):
+    # ln(tau/tau0) = C / (T * s_c^alpha) <=> ln(T * ln(tau/tau0)) = ln C + alpha * ln(1/s_c)
+    # => alpha_eff = d ln(B_east) / d ln(1 / s_c)
     dlnB = sp.diff(sp.log(B_east), beta)
-    dlnInvTsc = sp.diff(-sp.log(Ts_c), beta)
-    alpha_eff_sym = sp.simplify(dlnB / dlnInvTsc)
+    dlnInvSc = sp.diff(-sp.log(s_c), beta)
+    alpha_eff_sym = sp.simplify(dlnB / dlnInvSc)
     # Exact large-beta limit: beta * alpha_eff -> 1 => alpha_eff ~ 1/beta -> 0+
     lim_beta_alpha = sp.limit(beta * alpha_eff_sym, beta, sp.oo)
     lim_alpha_zero = sp.limit(alpha_eff_sym, beta, sp.oo)
@@ -90,23 +105,24 @@ def main() -> None:
     b_lo_sim = (arb(1) * ln10 / c_east_arb).sqrt()
     b_hi_sim = (arb(5) * ln10 / c_east_arb).sqrt()
 
-    def east_Tsc_arb(bv: arb) -> arb:
+    def east_sc_arb(bv: arb) -> arb:
         eb = (-bv).exp()
-        return ((arb(1) + eb).log() + bv * eb / (arb(1) + eb)) / bv
+        return (arb(1) + eb).log() + bv * eb / (arb(1) + eb)
 
     def east_alpha_eff_arb(bv: arb) -> arb:
         eb = (-bv).exp()
         scv = (arb(1) + eb).log() + bv * eb / (arb(1) + eb)
         dsc_db = -bv * eb / ((arb(1) + eb) ** 2)
-        dln_inv_Tsc = arb(1) / bv - dsc_db / scv
-        return (arb(1) / bv) / dln_inv_Tsc
+        dln_inv_sc = -dsc_db / scv
+        return (arb(1) / bv) / dln_inv_sc
 
     def eval_window(b_a: arb, b_b: arb, n: int = 81):
         bs = [b_a + (b_b - b_a) * arb(i) / arb(n - 1) for i in range(n)]
-        ts_np = np.array([float(east_Tsc_arb(bv).mid()) for bv in bs], dtype=np.float64)
+        b_np = np.array([float(bv.mid()) for bv in bs], dtype=np.float64)
+        sc_np = np.array([float(east_sc_arb(bv).mid()) for bv in bs], dtype=np.float64)
         lt_np = np.array([float((c_east_arb * bv * bv).mid()) for bv in bs], dtype=np.float64)
-        r2_ag1, sl1, _ = ols_r2(1.0 / ts_np, lt_np)
-        r2_best, a_best, sl_best, _ = fit_best_alpha(ts_np, lt_np)
+        r2_ag1, _, _ = ols_r2(b_np / sc_np, lt_np)
+        (r2_best, a_best, sl_best, ic_best), (r2_ni, a_ni, sl_ni) = fit_best_alpha(sc_np, b_np, lt_np)
         return {
             "beta_range": [float(b_a.mid()), float(b_b.mid())],
             "log10_tau_range": [
@@ -118,7 +134,12 @@ def main() -> None:
             "r2_adam_gibbs_alpha1": r2_ag1,
             "best_generalized_alpha": round(a_best, 4),
             "r2_best_generalized": r2_best,
+            "best_slope": sl_best,
+            "best_intercept": ic_best,
             "best_slope_positive": bool(sl_best > 0),
+            "no_intercept_best_alpha": round(a_ni, 4),
+            "no_intercept_r2_best": r2_ni,
+            "no_intercept_slope_positive": bool(sl_ni > 0),
         }
 
     w_sim = eval_window(b_lo_sim, b_hi_sim)
@@ -224,7 +245,9 @@ def main() -> None:
         "theorem": "T3_east_model_spurious_ag_and_tjump_discriminator",
         "arb_dps": ctx.dps,
         "t3a_east_model": {
+            "ozawa_eq4_formula": "ln(tau/tau0) = C / (T * s_c^alpha) (with free ln tau0 intercept; no-intercept fixed-tau0 sensitivity also reported)",
             "thermo_identity_diff": str(thermo_diff),
+            "alpha_eff_definition": "d ln(T ln(tau/tau0)) / d ln(1 / s_c)",
             "alpha_eff_symbolic": str(alpha_eff_sym),
             "limit_beta_times_alpha_eff": str(lim_beta_alpha),
             "limit_alpha_eff_beta_inf": str(lim_alpha_zero),

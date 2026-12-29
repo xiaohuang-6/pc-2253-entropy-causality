@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Theorem 5: Local fluctuation confounding decomposition (Berthier 2010.12244),
-exact Frisch-Waugh-Lovell partial R^2, exact Robustness Value RV(q) sensitivity
-bound, 3x3 correlation-matrix positive definiteness, and Fisher-z 5-sigma power.
+exact Frisch-Waugh-Lovell partial R^2, application of the Cinelli & Hazlett (2020)
+Robustness Value RV_q (JRSS B 82(1), 39-67, doi:10.1111/rssb.12348, Eq. (18) —
+prior work, no novelty claimed), 3x3 correlation-matrix positive definiteness,
+and Fisher-z 5-sigma power.
 """
 import json
 import os
@@ -51,28 +53,32 @@ def main() -> None:
     r_cond_U = (r - rho1 * rho2) / sp.sqrt((1 - rho1 ** 2) * (1 - rho2 ** 2))
     # Zeroing condition: rho1 * rho2 = r => rho2 = r / rho1
     num_cond_zero = sp.simplify((r - rho1 * rho2).subs(rho2, r / rho1))
+    # Cinelli & Hazlett (2020), "Making Sense of Sensitivity: Extending Omitted
+    # Variable Bias", J. R. Stat. Soc. B 82(1), 39-67, doi:10.1111/rssb.12348, Eq. (18):
+    # RV_q = (sqrt(f_q^4 + 4*f_q^2) - f_q^2) / 2, where f_q = q_red * |r| / sqrt(1 - r^2).
+    # For complete zeroing (q_red = 1), f_1 = |r| / sqrt(1 - r^2).
+    # Prior work: no novelty is claimed for the RV_q formula itself.
     # f2^2 = R^2_{tau ~ U | X} = (rho2 - r*rho1)^2 / ((1 - r^2)*(1 - rho1^2))
     f2_sq_raw = (rho2 - r * rho1) ** 2 / ((1 - r ** 2) * (1 - rho1 ** 2))
     f2_sq_sub = sp.simplify(f2_sq_raw.subs(rho2, r / rho1))
-    # Express in q^2 = r^2/(1-r^2) and f1^2 = rho1^2:
+    # Express in f_q^2 = r^2/(1-r^2) (at q_red = 1) and f1^2 = rho1^2:
     f2_sq_target = (r ** 2 / (1 - r ** 2)) * (1 - rho1 ** 2) / rho1 ** 2
     hyperbola_diff = sp.simplify(f2_sq_sub - f2_sq_target)
 
-    # Solve RV^2 = q^2 * (1 - RV) => RV^2 + q^2 * RV - q^2 = 0
+    # Verify Eq. (18) root of RV^2 = f_q^2 * (1 - RV) => RV^2 + f_q^2 * RV - f_q^2 = 0
     RV_sym = sp.Symbol("RV", positive=True)
-    q_pos = sp.Symbol("q_pos", positive=True)
-    rv_expr = (sp.sqrt(q_pos ** 4 + 4 * q_pos ** 2) - q_pos ** 2) / 2
-    rv_quad_res = sp.simplify(rv_expr ** 2 + q_pos ** 2 * rv_expr - q_pos ** 2)
-    rv_at_1 = sp.simplify(rv_expr.subs(q_pos, 1))
+    f_q = sp.Symbol("f_q", positive=True)
+    rv_expr = (sp.sqrt(f_q ** 4 + 4 * f_q ** 2) - f_q ** 2) / 2
+    rv_quad_res = sp.simplify(rv_expr ** 2 + f_q ** 2 * rv_expr - f_q ** 2)
+    rv_at_1 = sp.simplify(rv_expr.subs(f_q, 1))
     phi_inv = (sp.sqrt(5) - 1) / 2
     rv_at_1_diff = sp.simplify(rv_at_1 - phi_inv)
-    rv_lim_0 = sp.limit(rv_expr, q_pos, 0, "+")
-    rv_lim_inf = sp.limit(rv_expr, q_pos, sp.oo)
-    # Strict monotonicity d(RV)/dq > 0:
-    dRV_dq = sp.simplify(sp.diff(rv_expr, q_pos))
-    # Factor numerator to prove positivity algebraically:
-    # dRV/dq = q * ( (q^2 + 2) / sqrt(q^2 + 4) - 1 ); note (q^2+2)^2 - (q^2+4) = q^4 + 3 q^2 > 0!
-    dRV_pos_identity = sp.simplify((q_pos ** 2 + 2) ** 2 - (q_pos ** 2 + 4))
+    rv_lim_0 = sp.limit(rv_expr, f_q, 0, "+")
+    rv_lim_inf = sp.limit(rv_expr, f_q, sp.oo)
+    # Strict monotonicity d(RV)/df_q > 0:
+    dRV_dfq = sp.simplify(sp.diff(rv_expr, f_q))
+    # (f_q^2+2)^2 - (f_q^2+4) = f_q^4 + 3 f_q^2 > 0
+    dRV_pos_identity = sp.simplify((f_q ** 2 + 2) ** 2 - (f_q ** 2 + 4))
     rv_sym_ok = (
         (num_cond_zero == 0)
         and (hyperbola_diff == 0)
@@ -80,7 +86,7 @@ def main() -> None:
         and (rv_at_1_diff == 0)
         and (rv_lim_0 == 0)
         and (rv_lim_inf == 1)
-        and (sp.simplify(dRV_pos_identity - (q_pos ** 4 + 3 * q_pos ** 2)) == 0)
+        and (sp.simplify(dRV_pos_identity - (f_q ** 4 + 3 * f_q ** 2)) == 0)
     )
 
     # Exact 3x3 correlation matrix PD check when rho2 = r / rho1:
@@ -123,7 +129,7 @@ def main() -> None:
         rv_table.append({
             "r_partial": float(rv_in.mid()),
             "R2_partial": float((rv_in * rv_in).mid()),
-            "q_arb": arb_str(qv, 20),
+            "f_q_arb": arb_str(qv, 20),
             "RV_arb": arb_str(RVv, 20),
             "rho1_equal_conf_arb": arb_str(rho1_v, 20),
             "rho2_equal_conf_arb": arb_str(rho2_v, 20),
@@ -177,12 +183,16 @@ def main() -> None:
             "passed": bool(t5a_ok),
         },
         "t5b_fwl_and_robustness_value": {
+            "prior_work_credit": "Cinelli and Hazlett (2020), 'Making Sense of Sensitivity: Extending Omitted Variable Bias', JRSS B 82(1), 39-67, doi:10.1111/rssb.12348, Eq. (18)",
+            "novelty_claimed_for_RV": False,
+            "cinelli_hazlett_q_red": 1.0,
+            "notation_note": "f_q = q_red * |r| / sqrt(1 - r^2); here q_red = 1 gives complete zeroing of the partial correlation",
             "rv_quadratic_residual": str(rv_quad_res),
-            "rv_at_q1_minus_phi_inv": str(rv_at_1_diff),
+            "rv_at_fq1_minus_phi_inv": str(rv_at_1_diff),
             "rv_lim_0": str(rv_lim_0),
             "rv_lim_inf": str(rv_lim_inf),
             "pd_det_factor_diff": str(pd_diff),
-            "rv_at_q1_err_upper": float(rv_1_err.rad() + abs(rv_1_err.mid())),
+            "rv_at_fq1_err_upper": float(rv_1_err.rad() + abs(rv_1_err.mid())),
             "max_rv_quad_res_upper": float(max_rv_res.rad() + abs(max_rv_res.mid())),
             "max_zeroing_err_upper": float(max_zero_err.rad() + abs(max_zero_err.mid())),
             "sensitivity_table": rv_table,

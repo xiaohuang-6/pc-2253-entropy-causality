@@ -43,13 +43,19 @@ def main() -> None:
     pi_sum = sp.simplify(pi0 + K * pik + piS - 1)
     db_ok = (db_0S == 0) and (db_kS == 0) and (pi_sum == 0)
 
-    # Equilibrium Shannon/Gibbs entropy of the (0, {1..K}) coarse-grained states (ignoring saddle weight or full)
-    # Mosaic crossover radius condition: K * u = 1  <=>  exp(s_c R^d) = exp(beta Upsilon R^theta)
+    # Total number of disordered minima in cavity of volume R^d (including the
+    # reference matched state 0) is M = K + 1 = exp(s_c * R^d), so
+    # K = M - 1 = exp(s_c * R^d) - 1 unmatched liquid states (K >= 1 iff s_c*R^d >= ln 2).
+    # Mosaic crossover radius condition: (K + 1) * u = 1 <=> exp(s_c R^d) = exp(beta Upsilon R^theta)
     s_c, R, d_dim, theta, beta, Ups = sp.symbols("s_c R d theta beta Upsilon", positive=True)
     # Solve s_c * R^d = beta * Ups * R^theta
     ell_pts = (beta * Ups / s_c) ** (1 / (d_dim - theta))
     mosaic_res = sp.simplify(sp.powdenest((s_c * ell_pts ** d_dim) / (beta * Ups * ell_pts ** theta), force=True) - 1)
-    mosaic_ok = (mosaic_res == 0)
+    e1_mos = sp.powsimp(sp.powdenest(s_c * ell_pts ** d_dim, force=True), force=True)
+    e2_mos = sp.powsimp(sp.powdenest(beta * Ups * ell_pts ** theta, force=True), force=True)
+    log_e1_minus_e2 = sp.simplify(sp.expand_log(sp.log(e1_mos) - sp.log(e2_mos), force=True))
+    mosaic_Kp1_u_res = sp.simplify(sp.exp(log_e1_minus_e2) - 1)
+    mosaic_ok = (mosaic_res == 0) and (log_e1_minus_e2 == 0) and (mosaic_Kp1_u_res == 0)
 
     # Exact S_K symmetry-reduced 3x3 generator on (0, S, L), where L aggregates {1..K}
     # Row sums of generator Q are 0:
@@ -88,7 +94,13 @@ def main() -> None:
     # k0 * tau_0 = exp(bE + bU) * (K+1)/K + 1/K
     tau_0_exp = sp.exp(bE + bU) * (K + 1) / K + 1 / K
     mfpt_exp_diff = sp.simplify(k0 * tau_0 - tau_0_exp)
-    mfpt_ok = (mfpt_diff_0 == 0) and (mfpt_diff_S == 0) and (mfpt_exp_diff == 0)
+    # Exact 4-term log-MFPT split (explicitly INCLUDING the 4th term ln(1 + exp(-(bE+bU))/(K+1))):
+    log_split_4 = bE + bU + sp.log(1 + 1 / K) + sp.log(1 + sp.exp(-(bE + bU)) / (K + 1))
+    log_split_diff = sp.simplify(sp.logcombine(sp.log(tau_0_exp) - log_split_4, force=True))
+    mfpt_ok = (
+        (mfpt_diff_0 == 0) and (mfpt_diff_S == 0)
+        and (mfpt_exp_diff == 0) and (log_split_diff == 0)
+    )
 
     # Exact zero-mismatch dichotomy (bU = 0 => u = 1):
     # k0 * tau_0(bU=0) = exp(bE) * (K+1)/K + 1/K
@@ -178,28 +190,49 @@ def main() -> None:
         })
 
     # Verify exact mosaic sweep: E_loc = 0, d = 3, theta = 3/2, beta*Upsilon = 1.5, s_c decreasing
+    # Using M = K + 1 = exp(s_c * ell_pts^d), i.e., K = exp(s_c * ell_pts^d) - 1 (K >= 1 iff s_c*ell_pts^d >= ln 2).
     mosaic_sweep = []
     d_v = arb(3)
     th_v = arb("1.5")
     bUps_v = arb("1.5")
+    ln2 = arb(2).log()
     prev_ln = arb(-1)
     mosaic_monotone_ok = True
+    max_split_err = arb(0)
+    mosaic_domain_ok = True
     for sc_str in ["2.0", "1.0", "0.5", "0.25", "0.125"]:
         scv = arb(sc_str)
         ellv = (bUps_v / scv) ** (arb(1) / (d_v - th_v))
         bU_m = bUps_v * (ellv ** th_v)
-        Kv_m = (scv * (ellv ** d_v)).exp() - arb(1)
-        tau_m = ((Kv_m + arb(1)) / Kv_m) * bU_m.exp() + arb(1) / Kv_m
+        sc_vol = scv * (ellv ** d_v)
+        if not (sc_vol >= ln2):
+            mosaic_domain_ok = False
+        Kp1_m = sc_vol.exp()
+        Kv_m = Kp1_m - arb(1)
+        tau_m = (Kp1_m / Kv_m) * bU_m.exp() + arb(1) / Kv_m
         ln_tau_m = tau_m.log()
+        term3 = (arb(1) + arb(1) / Kv_m).log()
+        term4 = (arb(1) + (-bU_m).exp() / Kp1_m).log()
+        split_sum = bU_m + term3 + term4
+        split_err = abs(ln_tau_m - split_sum)
+        if split_err > max_split_err:
+            max_split_err = split_err
         if not (ln_tau_m > prev_ln):
             mosaic_monotone_ok = False
         prev_ln = ln_tau_m
         mosaic_sweep.append({
             "s_c": float(scv.mid()),
             "ell_pts_arb": arb_str(ellv, 20),
+            "K_arb": arb_str(Kv_m, 20),
             "bU_mosaic_arb": arb_str(bU_m, 20),
+            "term_ln_1_plus_1_over_K_arb": arb_str(term3, 20),
+            "term_ln_1_plus_exp_over_Kp1_arb": arb_str(term4, 20),
+            "split_sum_arb": arb_str(split_sum, 20),
             "ln_tau_esc_k0_E0_arb": arb_str(ln_tau_m, 20),
+            "split_err_upper": float(split_err.rad() + abs(split_err.mid())),
         })
+    # Regression check: the 4th term at s_c = 2.0 is ~0.100207 (non-negligible, must not be omitted)
+    omitted_term_sc2_ok = bool(arb(mosaic_sweep[0]["term_ln_1_plus_exp_over_Kp1_arb"]) > arb("0.1"))
 
     # Verify exact asymptotic bound: for bU=0 and all K>=1, bE>=0: tau0*k0 / exp(bE) <= 3
     # And as bE->inf at K>=1: tau0*k0 / exp(bE) -> 1 + 1/K <= 2
@@ -208,8 +241,11 @@ def main() -> None:
         max_db_err < arb("1e-75")
         and max_spec_err < arb("1e-70")
         and max_mfpt_err < arb("1e-75")
+        and max_split_err < arb("1e-75")
         and zeroU_bound_ok
         and mosaic_monotone_ok
+        and mosaic_domain_ok
+        and omitted_term_sc2_ok
     )
 
     all_passed = bool(db_ok and mosaic_ok and spec_ok and mfpt_ok and zero_U_lim_ok and mosaic_barrier_ok and arb_ok)
@@ -217,15 +253,18 @@ def main() -> None:
     result = {
         "theorem": "T2_exact_two_channel_cavity_ctmc_and_dichotomy",
         "arb_dps": ctx.dps,
+        "state_count_definition": "M = K + 1 = exp(s_c * R^d), so K = exp(s_c * R^d) - 1 unmatched liquid states (K >= 1 iff s_c * R^d >= ln 2)",
         "symbolic_checks": {
             "detailed_balance_0S": str(db_0S),
             "detailed_balance_kS": str(db_kS),
             "normalization_residual": str(pi_sum),
             "mosaic_balance_residual": str(mosaic_res),
+            "mosaic_Kp1_times_u_minus_1": str(mosaic_Kp1_u_res),
             "charpoly_diff": str(charpoly_diff),
             "mfpt_tau0_closed_diff": str(mfpt_diff_0),
             "mfpt_tauS_closed_diff": str(mfpt_diff_S),
             "mfpt_tau0_exp_diff": str(mfpt_exp_diff),
+            "log_split_4term_diff": str(log_split_diff),
             "zero_mismatch_formula": str(tau_0_zero_U),
             "zero_mismatch_large_K_limit": str(tau_0_zero_U_lim),
             "mosaic_barrier_diff": str(mosaic_barrier_diff),
@@ -238,6 +277,7 @@ def main() -> None:
         "max_db_err_upper": float(max_db_err.rad() + abs(max_db_err.mid())),
         "max_spec_err_upper": float(max_spec_err.rad() + abs(max_spec_err.mid())),
         "max_mfpt_err_upper": float(max_mfpt_err.rad() + abs(max_mfpt_err.mid())),
+        "max_4term_split_err_upper": float(max_split_err.rad() + abs(max_split_err.mid())),
         "cases": arb_results,
         "mosaic_sweep_E_loc_zero_d3_theta1p5": mosaic_sweep,
         "passed": all_passed,

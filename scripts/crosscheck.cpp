@@ -109,9 +109,36 @@ double aseer_outer(double u) {
     return std::pow(u, 2.7) * std::exp(-u);
 }
 
-double east_Tsc(double beta) {
+double east_sc(double beta) {
     const double eb = std::exp(-beta);
-    return (std::log1p(eb) + beta * eb / (1.0 + eb)) / beta;
+    return std::log1p(eb) + beta * eb / (1.0 + eb);
+}
+
+double east_alpha_eff_eq4(double beta) {
+    const double eb = std::exp(-beta);
+    const double sc = east_sc(beta);
+    const double dln_inv_sc = (beta * eb / ((1.0 + eb) * (1.0 + eb))) / sc;
+    return (1.0 / beta) / dln_inv_sc;
+}
+
+double ols_no_intercept_r2(const std::vector<double>& x, const std::vector<double>& y) {
+    const std::size_t n = x.size();
+    double my = 0.0, sxy = 0.0, sxx = 0.0;
+    for (std::size_t i = 0; i < n; ++i) {
+        my += y[i];
+        sxy += x[i] * y[i];
+        sxx += x[i] * x[i];
+    }
+    my /= static_cast<double>(n);
+    const double slope = sxy / sxx;
+    double ss_res = 0.0, syy = 0.0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const double e = y[i] - slope * x[i];
+        const double dy = y[i] - my;
+        ss_res += e * e;
+        syy += dy * dy;
+    }
+    return 1.0 - ss_res / syy;
 }
 
 double ols_r2(const std::vector<double>& x, const std::vector<double>& y) {
@@ -185,9 +212,34 @@ int main() {
     const double dB_dT = dE_dT_iso + hp_exact * ds_dT;
     const double dB_drho = dE_drho_noniso + hp_exact * ds_drho;
     const double cramer_err = std::abs((dB_dT * dE_drho_noniso - dB_drho * dE_dT_iso) / det_noniso - hp_exact);
+    // T1b(i): Known Etilde_loc additive path recovery ON the Roskilde isomorph (det_iso = 0)
+    const double dB_dT_iso = dE_dT_iso + hp_exact * ds_dT;
+    const double known_E_iso_path_hp = (dB_dT_iso - dE_dT_iso) / ds_dT;
+    const double known_E_iso_path_err = std::abs(known_E_iso_path_hp - hp_exact);
+    // T1b(iii): Unknown Etilde_loc gauge shift with rival h_tilde'(0.35) = -0.50 preserves det J
+    const double rival_htp = -0.50;
+    const double dEalt_dT = dB_dT - rival_htp * ds_dT;
+    const double dEalt_drho = dB_drho - rival_htp * ds_drho;
+    const double det_sEalt = ds_dT * dEalt_drho - ds_drho * dEalt_dT;
+    const double det_sEalt_diff = std::abs(det_sEalt - det_noniso);
+    const double cramer_alt = (dB_dT * dEalt_drho - dB_drho * dEalt_dT) / det_sEalt;
+    const double cramer_alt_err = std::abs(cramer_alt - rival_htp);
+    // T1b(iv): Unknown Etilde_loc = g(Gamma) with non-isomorphic s_c = f(Gamma) + delta_s*rho^2
+    const double delta_s = 0.08;
+    const double ds_noniso_drho = ds_drho + 2.0 * delta_s * rho;
+    const double dG_dT = -Gam / T_iso;
+    const double dG_drho = gam * Gam / rho;
+    const double det_sG = ds_dT * dG_drho - ds_noniso_drho * dG_dT;
+    const double det_sG_err = std::abs(det_sG - 2.0 * delta_s * rho * (Gam / T_iso));
+    const double dB_exc_dT = dE_dT_iso + hp_exact * ds_dT;
+    const double dB_exc_drho = dE_drho_iso + hp_exact * ds_noniso_drho;
+    const double cramer_exc = (dB_exc_dT * dG_drho - dB_exc_drho * dG_dT) / det_sG;
+    const double cramer_exc_err = std::abs(cramer_exc - hp_exact);
     const double wc_lo = 2.0 / 15.0;
     const double wc_hi = 3.0 / 15.0;
-    const bool t1_ok = (std::abs(det_iso) < 1e-13) && (t1_noniso_err < 1e-13) && (cramer_err < 1e-13);
+    const bool t1_ok = (std::abs(det_iso) < 1e-13) && (t1_noniso_err < 1e-13) && (cramer_err < 1e-13)
+                       && (known_E_iso_path_err < 1e-13) && (det_sEalt_diff < 1e-13) && (cramer_alt_err < 1e-12)
+                       && (det_sG_err < 1e-13) && (cramer_exc_err < 1e-13);
 
     // --------------------------------------------------------------
     // T2: Full (K+2)x(K+2) linear MFPT solve + 200k Gillespie KMC
@@ -249,32 +301,60 @@ int main() {
     const double kmc_se = std::sqrt(kmc_var / static_cast<double>(N_kmc));
     const double kmc_exact = ((K_kmc + 1.0) / (K_kmc * a_kmc * u_kmc)) + (1.0 / K_kmc);
     const double kmc_z = std::abs(kmc_mean - kmc_exact) / kmc_se;
-    const bool t2_ok = (t2_lin_err < 1e-14) && (max_gen_res < 1e-15) && (zU_ratio <= 3.0) && (kmc_z < 4.0);
+    // Exact 4-term log-MFPT split check with M = K+1 = exp(s_c*ell^d), K = exp(s_c*ell^d) - 1
+    const std::array<double, 5> sc_sweep = {2.0, 1.0, 0.5, 0.25, 0.125};
+    double max_4term_err = 0.0;
+    double mosaic_sc2_ln_tau = 0.0, mosaic_sc2_term4 = 0.0, mosaic_sc1_ln_tau = 0.0;
+    for (std::size_t idx = 0; idx < sc_sweep.size(); ++idx) {
+        const double scv = sc_sweep[idx];
+        const double ellv = std::pow(1.5 / scv, 1.0 / (3.0 - 1.5));
+        const double bUv = 1.5 * std::pow(ellv, 1.5);
+        const double Kp1 = std::exp(scv * ellv * ellv * ellv);
+        const double Kv = Kp1 - 1.0;
+        const double ln_tau = std::log((Kp1 / Kv) * std::exp(bUv) + 1.0 / Kv);
+        const double t3 = std::log1p(1.0 / Kv);
+        const double t4 = std::log1p(std::exp(-bUv) / Kp1);
+        const double err = std::abs(ln_tau - (bUv + t3 + t4));
+        max_4term_err = std::max(max_4term_err, err);
+        if (idx == 0) { mosaic_sc2_ln_tau = ln_tau; mosaic_sc2_term4 = t4; }
+        if (idx == 1) { mosaic_sc1_ln_tau = ln_tau; }
+    }
+    const bool t2_ok = (t2_lin_err < 1e-14) && (max_gen_res < 1e-15) && (zU_ratio <= 3.0)
+                       && (kmc_z < 4.0) && (max_4term_err < 1e-13) && (mosaic_sc2_term4 > 0.1);
 
     // --------------------------------------------------------------
-    // T3: 1D East OLS R^2 on 9-decade window + 64-pt GL ASEER Gamma(3.7)
+    // T3: 1D East OLS fit to Ozawa et al. Eq. (4) 1/(T*s_c^alpha) + 64-pt GL ASEER Gamma(3.7)
     // --------------------------------------------------------------
     const double c_east = 1.0 / (2.0 * std::log(2.0));
     const double b_lo_9 = std::sqrt(3.0 * std::log(10.0) / c_east);
     const double b_hi_9 = std::sqrt(12.0 * std::log(10.0) / c_east);
     const int n_win = 81;
-    std::vector<double> ts_vec(n_win), lt_vec(n_win);
+    std::vector<double> b_vec(n_win), sc_vec(n_win), lt_vec(n_win);
     for (int i = 0; i < n_win; ++i) {
         const double bv = b_lo_9 + (b_hi_9 - b_lo_9) * static_cast<double>(i) / static_cast<double>(n_win - 1);
-        ts_vec[i] = east_Tsc(bv);
+        b_vec[i] = bv;
+        sc_vec[i] = east_sc(bv);
         lt_vec[i] = c_east * bv * bv;
     }
     double best_r2 = -1.0, best_alpha = 0.0;
+    double best_r2_ni = -1.0, best_alpha_ni = 0.0;
     for (int k = 5; k <= 250; ++k) {
         const double al = 0.01 * k;
         std::vector<double> xv(n_win);
-        for (int i = 0; i < n_win; ++i) xv[i] = std::pow(ts_vec[i], -al);
+        for (int i = 0; i < n_win; ++i) xv[i] = b_vec[i] / std::pow(sc_vec[i], al);
         const double r2 = ols_r2(xv, lt_vec);
         if (r2 > best_r2) {
             best_r2 = r2;
             best_alpha = al;
         }
+        const double r2_ni = ols_no_intercept_r2(xv, lt_vec);
+        if (r2_ni > best_r2_ni) {
+            best_r2_ni = r2_ni;
+            best_alpha_ni = al;
+        }
     }
+    const double aeff_start = east_alpha_eff_eq4(b_lo_9);
+    const double aeff_end = east_alpha_eff_eq4(b_hi_9);
     std::array<double, 64> gl_x{}, gl_w{};
     gauss_legendre_64(gl_x, gl_w);
     const double I_inner = gl_integrate(gl_x, gl_w, 0.0, 1.0, 4, aseer_inner);
@@ -310,7 +390,8 @@ int main() {
                        && (fold_rel_err < 1e-2) && (catchup_rel_err < 1e-3);
 
     // --------------------------------------------------------------
-    // T5: 200k Gaussian Cholesky MC verifying r_{tau X | U} = 0 at RV(q)
+    // T5: 200k Gaussian Cholesky MC verifying r_{tau X | U} = 0 at Cinelli & Hazlett (2020)
+    //     Eq. (18) RV_q (JRSS B 82(1), 39-67, doi:10.1111/rssb.12348; prior work, no novelty claimed).
     // --------------------------------------------------------------
     const double r_t5 = 0.60;
     const double q_t5 = r_t5 / std::sqrt(1.0 - r_t5 * r_t5);
@@ -350,7 +431,8 @@ int main() {
                        && (L22 > 0.0) && (r_min_200 > 0.34 && r_min_200 < 0.35);
 
     // --------------------------------------------------------------
-    // T6: Independent Ozawa 1905.08179 exponent & SEER/ASEER check
+    // T6: Independent numerical check of Ozawa et al. 1905.08179v2 exponents
+    //     (psi >= theta violation in d=3 already stated in Sec. IV, p. 9) & SEER/ASEER ratios.
     // --------------------------------------------------------------
     const double psi_hs3d_gfl = (3.0 - 1.35) * 0.24;
     const double psi_hs3d_fp = (3.0 - 1.84) * 0.24;
@@ -373,6 +455,14 @@ int main() {
     oss << "    \"det_noniso\": " << det_noniso << ",\n";
     oss << "    \"det_noniso_err\": " << t1_noniso_err << ",\n";
     oss << "    \"cramer_err\": " << cramer_err << ",\n";
+    oss << "    \"known_E_iso_path_hp\": " << known_E_iso_path_hp << ",\n";
+    oss << "    \"known_E_iso_path_err\": " << known_E_iso_path_err << ",\n";
+    oss << "    \"det_sEalt\": " << det_sEalt << ",\n";
+    oss << "    \"det_sEalt_diff\": " << det_sEalt_diff << ",\n";
+    oss << "    \"cramer_alt\": " << cramer_alt << ",\n";
+    oss << "    \"cramer_alt_err\": " << cramer_alt_err << ",\n";
+    oss << "    \"det_sG\": " << det_sG << ",\n";
+    oss << "    \"cramer_exc\": " << cramer_exc << ",\n";
     oss << "    \"wc_share_lo\": " << wc_lo << ",\n";
     oss << "    \"wc_share_hi\": " << wc_hi << ",\n";
     oss << "    \"passed\": " << (t1_ok ? "true" : "false") << "\n";
@@ -387,11 +477,19 @@ int main() {
     oss << "    \"kmc_mean_mfpt\": " << kmc_mean << ",\n";
     oss << "    \"kmc_stderr\": " << kmc_se << ",\n";
     oss << "    \"kmc_z_score\": " << kmc_z << ",\n";
+    oss << "    \"mosaic_sc2_ln_tau\": " << mosaic_sc2_ln_tau << ",\n";
+    oss << "    \"mosaic_sc2_term4\": " << mosaic_sc2_term4 << ",\n";
+    oss << "    \"mosaic_sc1_ln_tau\": " << mosaic_sc1_ln_tau << ",\n";
+    oss << "    \"max_4term_split_err\": " << max_4term_err << ",\n";
     oss << "    \"passed\": " << (t2_ok ? "true" : "false") << "\n";
     oss << "  },\n";
     oss << "  \"t3\": {\n";
+    oss << "    \"east_9dec_aeff_start\": " << aeff_start << ",\n";
+    oss << "    \"east_9dec_aeff_end\": " << aeff_end << ",\n";
     oss << "    \"east_9dec_best_alpha\": " << best_alpha << ",\n";
     oss << "    \"east_9dec_best_r2\": " << best_r2 << ",\n";
+    oss << "    \"east_9dec_no_intercept_alpha\": " << best_alpha_ni << ",\n";
+    oss << "    \"east_9dec_no_intercept_r2\": " << best_r2_ni << ",\n";
     oss << "    \"aseer_gamma_3p7_gl64\": " << gamma_3p7_gl << ",\n";
     oss << "    \"aseer_gamma_3p7_rel_err\": " << aseer_err << ",\n";
     oss << "    \"passed\": " << (t3_ok ? "true" : "false") << "\n";

@@ -2,8 +2,8 @@
 """Deterministic primary-source catalog & audit verifier for PC-2253.
 
 Records SHA-256 digests and exact bibliographic stamps of all 21 locally
-inspected arXiv PDFs (zero PDFs or .tex files are redistributed) plus 3
-Crossref-verified classic DOIs. Pass --local-pdfs <dir> to re-hash local PDFs.
+inspected arXiv PDFs (zero PDFs or .tex files are redistributed) plus 4
+Crossref-verified journal DOIs. Pass --local-pdfs <dir> to re-hash local PDFs.
 """
 import argparse
 import hashlib
@@ -47,6 +47,7 @@ CROSSREF_DOIS = [
     ("10.1021/cr60135a002", "The Nature of the Glassy State and the Behavior of Liquids at Low Temperatures.", "Chemical Reviews", "43", "219-256", 1948),
     ("10.1063/1.1696442", "On the Temperature Dependence of Cooperative Relaxation Properties in Glass-Forming Liquids", "The Journal of Chemical Physics", "43", "139-146", 1965),
     ("10.1103/PhysRevA.40.1045", "Scaling concepts for the dynamics of viscous liquids near an ideal glassy state", "Physical Review A", "40", "1045-1054", 1989),
+    ("10.1111/rssb.12348", "Making Sense of Sensitivity: Extending Omitted Variable Bias", "Journal of the Royal Statistical Society Series B: Statistical Methodology", "82", "39-67", 2020),
 ]
 
 EXPECTED_HASHES_PATH = ROOT / "data" / "source_hashes.json"

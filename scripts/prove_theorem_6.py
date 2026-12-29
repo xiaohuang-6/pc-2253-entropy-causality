@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Theorem 6: Quantitative primary-literature RFOT exponent-bound audit
-(Ozawa et al. 1905.08179v2), SEER/ASEER local-barrier consistency checks
-(2302.05150v4, 2405.00788v3), and PC-2253 discriminating-test balance sheet.
+"""Theorem 6: Quantitative re-audit and tabulation of RFOT exponent bounds
+already stated to violate psi >= theta in d=3 by Ozawa et al. (arXiv:1905.08179v2,
+Sec. IV, p. 9 — prior work, no novelty claimed for the violation finding),
+SEER/ASEER local-barrier consistency checks (2302.05150v4, 2405.00788v3), and
+PC-2253 discriminating-test balance sheet.
 """
 import json
 import os
@@ -153,7 +155,7 @@ def main() -> None:
             "establishes_causality_alone": False,
         },
         {
-            "test": "Generalized Adam-Gibbs alpha ~ 0.5-0.6 < 1 (violates psi >= theta)",
+            "test": "Generalized Adam-Gibbs alpha ~ 0.5-0.6 < 1 (psi >= theta violation stated in 1905.08179v2 Sec. IV)",
             "source": "1905.08179v2",
             "favors": "deviation_from_canonical_RFOT",
             "establishes_causality_alone": False,
@@ -165,8 +167,8 @@ def main() -> None:
             "establishes_causality_alone": False,
         },
         {
-            "test": "Joint (T,rho) non-isomorph + conditional local-barrier + T-jump test",
-            "source": "2610.36071v1; Theorems 1-5 (this work)",
+            "test": "Joint (T,rho) test with measured E_loc (and det J != 0 for non-additive check) or gauge-breaking invariance restriction + conditional local-barrier regression (Cinelli-Hazlett RV_q) + T-jump test",
+            "source": "2610.36071v1; Theorems 1-5 (this work); Cinelli & Hazlett (2020) doi:10.1111/rssb.12348",
             "favors": "open_required_for_causal_identification",
             "establishes_causality_alone": True,
         },
@@ -180,6 +182,8 @@ def main() -> None:
         "theorem": "T6_primary_source_quantitative_audit_and_balance_sheet",
         "arb_dps": ctx.dps,
         "t6a_ozawa_1905_exponent_audit": {
+            "prior_work_credit": "Ozawa, Scalliet, Ninarello, and Berthier (2019), arXiv:1905.08179v2, Sec. IV, p. 9 (states that d=3 psi values violate psi >= theta and contrasts with d=2 psi ~ 1.7 > theta ~ 1.1)",
+            "novelty_claimed_for_psi_theta_violation": False,
             "rows": exponent_rows,
             "hs3d_gfl_alpha_min_err_vs_9_11": float(err_9_11.rad() + abs(err_9_11.mid())),
             "hs3d_fp_alpha_min_err_vs_46_29": float(err_46_29.rad() + abs(err_46_29.mid())),
